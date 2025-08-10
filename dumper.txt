@@ -1,0 +1,23 @@
+# Define output file
+$outputFile = "project_dump.txt"
+
+# Remove old dump if exists
+if (Test-Path $outputFile) {
+    Remove-Item $outputFile
+}
+
+# Get all files except excluded ones
+Get-ChildItem -Recurse -File |
+Where-Object {
+    $_.FullName -notmatch "\\node_modules\\" -and
+    $_.FullName -notmatch "\\logs\\" -and
+    $_.Name -ne "package.json" -and
+    $_.Name -ne "package-lock.json"
+} |
+ForEach-Object {
+    Add-Content $outputFile ("----- FILE: " + $_.FullName + " -----`n")
+    Get-Content $_.FullName | Add-Content $outputFile
+    Add-Content $outputFile "`n`n"
+}
+
+Write-Host "Project dump created at $outputFile"
